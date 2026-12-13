@@ -3,23 +3,22 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的小账本</title>
 <style>
+* { box-sizing: border-box; }
 body {
   font-family: Arial, sans-serif;
   background: #f2f5f3;
   margin: 0;
-  padding: 20px;
+  padding: 18px;
+  color: #26352c;
 }
-.container {
-  max-width: 500px;
-  margin: auto;
-}
+.container { max-width: 500px; margin: auto; }
 h1 { text-align: center; color: #245b43; }
 .card {
   background: white;
-  padding: 20px;
+  padding: 18px;
   border-radius: 15px;
   margin-bottom: 15px;
   box-shadow: 0 2px 8px #00000010;
@@ -29,11 +28,23 @@ h1 { text-align: center; color: #245b43; }
   font-weight: bold;
   color: #16834b;
 }
-input, button {
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.stat {
+  background: #f5f8f5;
+  padding: 12px;
+  border-radius: 10px;
+}
+.stat p { margin: 5px 0; }
+.income { color: #16834b; }
+.expense { color: #dc5555; }
+input, select, button {
   width: 100%;
   padding: 13px;
   margin-top: 10px;
-  box-sizing: border-box;
   border-radius: 8px;
   border: 1px solid #ddd;
   font-size: 16px;
@@ -42,74 +53,171 @@ button {
   background: #16834b;
   color: white;
   border: none;
+  cursor: pointer;
+}
+.record {
+  border-bottom: 1px solid #eee;
+  padding: 12px 0;
+}
+.record-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.record small { color: #888; }
+.delete {
+  width: auto;
+  padding: 6px 12px;
+  margin: 8px 0 0;
+  background: #dc5555;
+  font-size: 13px;
 }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>我的小账本</h1>
+<h1>我的小账本</h1>
 
-  <div class="card">
-    <p>当前余额</p>
-    <div class="balance" id="balance">¥0.00</div>
-  </div>
+<div class="card">
+  <p>当前余额</p>
+  <div class="balance" id="balance">¥0.00</div>
+</div>
 
-  <div class="card">
-    <h3>记录一笔账</h3>
-    <input id="amount" type="number" placeholder="输入金额">
-    <select id="type" style="width:100%;padding:13px;margin-top:10px">
-      <option value="income">收入</option>
-      <option value="expense">支出</option>
-    </select>
-    <input id="note" placeholder="备注，例如：工资、吃饭">
-    <button onclick="addRecord()">保存记录</button>
-  </div>
-
-  <div class="card">
-    <h3>记账记录</h3>
-    <div id="records">暂无记录</div>
+<div class="card">
+  <h3>收支统计</h3>
+  <div class="stats">
+    <div class="stat">
+      <p>总收入</p>
+      <strong class="income" id="income">¥0.00</strong>
+    </div>
+    <div class="stat">
+      <p>总支出</p>
+      <strong class="expense" id="expense">¥0.00</strong>
+    </div>
   </div>
 </div>
 
+<div class="card">
+  <h3>记录一笔账</h3>
+  <input id="amount" type="number"
+    min="0.01" step="0.01" placeholder="请输入金额">
+  <select id="type">
+    <option value="income">收入</option>
+    <option value="expense">支出</option>
+  </select>
+  <input id="note" placeholder="备注，例如工资、吃饭">
+  <input id="date" type="date">
+  <button onclick="addRecord()">保存记录</button>
+</div>
+
+<div class="card">
+  <h3>记账记录</h3>
+  <div id="records">暂无记录</div>
+</div>
+</div>
+
 <script>
-let records = JSON.parse(localStorage.getItem("records") || "[]");
+let records = JSON.parse(
+  localStorage.getItem("records") || "[]"
+);
+
+function money(value) {
+  return "¥" + value.toFixed(2);
+}
 
 function render() {
-  let balance = 0;
+  let income = 0;
+  let expense = 0;
+
   records.forEach(r => {
-    balance += r.type === "income" ? r.amount : -r.amount;
+    if (r.type === "income") income += Number(r.amount);
+    else expense += Number(r.amount);
   });
 
   document.getElementById("balance").textContent =
-    "¥" + balance.toFixed(2);
+    money(income - expense);
 
-  document.getElementById("records").innerHTML =
-    records.length ? records.map(r =>
-      `<p>${r.note || "无备注"}：${r.type === "income" ? "+" : "-"}¥${r.amount.toFixed(2)}</p>`
-    ).join("") : "暂无记录";
+  document.getElementById("income").textContent =
+    money(income);
+
+  document.getElementById("expense").textContent =
+    money(expense);
+
+  const box = document.getElementById("records");
+  box.replaceChildren();
+
+  if (records.length === 0) {
+    box.textContent = "暂无记录";
+    return;
+  }
+
+  records.forEach((r, index) => {
+    const item = document.createElement("div");
+    item.className = "record";
+
+    const top = document.createElement("div");
+    top.className = "record-top";
+
+    const note = document.createElement("strong");
+    note.textContent = r.note || "无备注";
+
+    const amount = document.createElement("strong");
+    amount.className =
+      r.type === "income" ? "income" : "expense";
+    amount.textContent =
+      (r.type === "income" ? "+" : "-") +
+      money(Number(r.amount));
+
+    top.append(note, amount);
+
+    const date = document.createElement("small");
+    date.textContent = r.date || "历史记录";
+
+    const del = document.createElement("button");
+    del.className = "delete";
+    del.textContent = "删除";
+    del.onclick = () => deleteRecord(index);
+
+    item.append(top, date, del);
+    box.append(item);
+  });
 }
 
 function addRecord() {
-  const amount = Number(document.getElementById("amount").value);
+  const amount = Number(
+    document.getElementById("amount").value
+  );
   const type = document.getElementById("type").value;
   const note = document.getElementById("note").value;
+  const date = document.getElementById("date").value;
 
   if (!Number.isFinite(amount) || amount <= 0) {
     alert("请输入正确的金额");
     return;
   }
 
-  records.unshift({amount, type, note});
+  records.unshift({amount, type, note, date});
+
   localStorage.setItem("records", JSON.stringify(records));
 
   document.getElementById("amount").value = "";
   document.getElementById("note").value = "";
+
   render();
 }
+
+function deleteRecord(index) {
+  if (!confirm("确定删除这笔记录吗？")) return;
+
+  records.splice(index, 1);
+  localStorage.setItem("records", JSON.stringify(records));
+  render();
+}
+
+document.getElementById("date").value =
+  new Date().toLocaleDateString("en-CA");
 
 render();
 </script>
 </body>
 </html>
-
-HTML
