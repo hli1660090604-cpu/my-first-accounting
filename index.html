@@ -321,7 +321,7 @@ function importData(event) {
   <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
+    navigator.serviceWorker.register("./w.js")
       .then(() => console.log("离线功能已启用"))
       .catch(error => console.error("注册失败", error));
   });
