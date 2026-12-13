@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的小账本</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f5f3;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+}
+h1 { text-align: center; color: #245b43; }
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 8px #00000010;
+}
+.balance {
+  font-size: 32px;
+  font-weight: bold;
+  color: #16834b;
+}
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 10px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 16px;
+}
+button {
+  background: #16834b;
+  color: white;
+  border: none;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>我的小账本</h1>
+
+  <div class="card">
+    <p>当前余额</p>
+    <div class="balance" id="balance">¥0.00</div>
+  </div>
+
+  <div class="card">
+    <h3>记录一笔账</h3>
+    <input id="amount" type="number" placeholder="输入金额">
+    <select id="type" style="width:100%;padding:13px;margin-top:10px">
+      <option value="income">收入</option>
+      <option value="expense">支出</option>
+    </select>
+    <input id="note" placeholder="备注，例如：工资、吃饭">
+    <button onclick="addRecord()">保存记录</button>
+  </div>
+
+  <div class="card">
+    <h3>记账记录</h3>
+    <div id="records">暂无记录</div>
+  </div>
+</div>
+
+<script>
+let records = JSON.parse(localStorage.getItem("records") || "[]");
+
+function render() {
+  let balance = 0;
+  records.forEach(r => {
+    balance += r.type === "income" ? r.amount : -r.amount;
+  });
+
+  document.getElementById("balance").textContent =
+    "¥" + balance.toFixed(2);
+
+  document.getElementById("records").innerHTML =
+    records.length ? records.map(r =>
+      `<p>${r.note || "无备注"}：${r.type === "income" ? "+" : "-"}¥${r.amount.toFixed(2)}</p>`
+    ).join("") : "暂无记录";
+}
+
+function addRecord() {
+  const amount = Number(document.getElementById("amount").value);
+  const type = document.getElementById("type").value;
+  const note = document.getElementById("note").value;
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("请输入正确的金额");
+    return;
+  }
+
+  records.unshift({amount, type, note});
+  localStorage.setItem("records", JSON.stringify(records));
+
+  document.getElementById("amount").value = "";
+  document.getElementById("note").value = "";
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
+
+HTML
