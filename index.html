@@ -3,6 +3,8 @@ HTML
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#16834b">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的小账本</title>
@@ -316,5 +318,14 @@ function importData(event) {
 }
 
 </script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("离线功能已启用"))
+      .catch(error => console.error("注册失败", error));
+  });
+}
+  </script>
 </body>
 </html>
