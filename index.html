@@ -115,6 +115,29 @@ button {
   <h3>记账记录</h3>
   <div id="records">暂无记录</div>
 </div>
+  HTML
+
+<div class="card">
+  <h3>数据管理</h3>
+  <p>建议定期备份，防止账目丢失。</p>
+
+  <button onclick="exportData()">
+    导出数据备份
+  </button>
+
+  <button onclick="document.getElementById('backupFile').click()">
+    恢复数据备份
+  </button>
+
+  <input
+    id="backupFile"
+    type="file"
+    accept=".json,application/json"
+    style="display:none"
+    onchange="importData(event)"
+  >
+</div>
+
 </div>
 
 <script>
@@ -219,6 +242,79 @@ document.getElementById("date").value =
   new Date().toLocaleDateString("en-CA");
 
 render();
+  
+// 导出数据备份
+function exportData() {
+  const backup = {
+    version: 1,
+    records: records
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(backup, null, 2)],
+    {type: "application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "我的小账本备份.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+  alert("备份文件已生成，请检查手机下载目录。");
+}
+
+// 恢复数据备份
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    try {
+      const backup = JSON.parse(reader.result);
+
+      if (!backup || !Array.isArray(backup.records)) {
+        throw new Error("备份格式不正确");
+      }
+
+      const valid = backup.records.every(r =>
+        r &&
+        Number.isFinite(Number(r.amount)) &&
+        Number(r.amount) > 0 &&
+        ["income", "expense"].includes(r.type)
+      );
+
+      if (!valid) {
+        throw new Error("备份中存在无效账目");
+      }
+
+      if (!confirm("恢复备份会替换当前所有账目，确定继续吗？")) {
+        return;
+      }
+
+      records = backup.records;
+
+      localStorage.setItem(
+        "records",
+        JSON.stringify(records)
+      );
+
+      render();
+      alert("数据恢复成功！");
+    } catch (error) {
+      alert("恢复失败：" + error.message);
+    }
+
+    event.target.value = "";
+  };
+
+  reader.readAsText(file);
+}
+
 </script>
 </body>
 </html>
