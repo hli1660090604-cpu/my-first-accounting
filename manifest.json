@@ -1,0 +1,23 @@
+JSON
+
+{
+  "id": "./",
+  "name": "我的小账本",
+  "short_name": "小账本",
+  "description": "简单实用的个人收入支出记账软件",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f5f3",
+  "theme_color": "#16834b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
